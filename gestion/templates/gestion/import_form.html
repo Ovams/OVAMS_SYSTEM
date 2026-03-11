@@ -1,0 +1,56 @@
+{% extends 'gestion/base.html' %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 40px auto;">
+    <div class="glass-card" style="padding: 30px; border-radius: 20px; background: white; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
+        <div style="text-align: center; margin-bottom: 25px;">
+            <div style="width: 60px; height: 60px; background: #eff6ff; color: #2563eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 1.5rem;">
+                <i class="fas fa-database"></i>
+            </div>
+            <h2 style="margin: 0; color: #1e293b;">Migration du Système</h2>
+            <p style="color: #64748b; font-size: 0.9rem; margin-top: 5px;">Importation globale (Clients + Agents + Versements)</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div style="border: 2px dashed #cbd5e1; padding: 30px; border-radius: 12px; text-align: center; background: #f8fafc; transition: 0.3s; cursor: pointer;" 
+                 onmouseover="this.style.borderColor='#2563eb'" 
+                 onmouseout="this.style.borderColor='#cbd5e1'"
+                 onclick="document.getElementById('excel_file').click()">
+                
+                <i class="fas fa-file-excel" style="font-size: 2.5rem; color: #94a3b8; display: block; margin-bottom: 10px;"></i>
+                <span id="file-name" style="color: #475569; font-weight: 500;">Sélectionnez la feuille de calcul (.xlsx)</span>
+                <input type="file" name="excel_file" id="excel_file" accept=".xlsx, .xls" style="display: none;" required 
+                       onchange="updateFileName(this)">
+            </div>
+
+            <div style="margin-top: 20px; background: #fff7ed; padding: 15px; border-radius: 8px; border-left: 4px solid #f97316;">
+                <h4 style="margin: 0 0 5px 0; color: #9a3412; font-size: 0.85rem;"><i class="fas fa-exclamation-triangle"></i> Structure requise de l'ancien système :</h4>
+                <p style="margin: 0; font-size: 0.8rem; color: #9a3412; line-height: 1.4; font-family: monospace;">
+                    A:Nom Client | B:Téléphone | C:Agent | D:Montant | E:Date | F:Devise
+                </p>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 25px;">
+                <a href="{% url 'dashboard' %}" style="flex: 1; text-align: center; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; text-decoration: none; color: #64748b; font-weight: 600;">
+                    Annuler
+                </a>
+                <button type="submit" style="flex: 2; background: #059669; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.3s;" onmouseover="this.style.background='#047857'">
+                    Démarrer la Migration
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function updateFileName(input) {
+        const fileName = input.files[0] ? input.files[0].name : "Sélectionnez la feuille de calcul (.xlsx)";
+        const fileNameDisplay = document.getElementById('file-name');
+        fileNameDisplay.innerText = fileName;
+        fileNameDisplay.style.color = "#2563eb";
+        fileNameDisplay.style.fontWeight = "bold";
+    }
+</script>
+{% endblock %}

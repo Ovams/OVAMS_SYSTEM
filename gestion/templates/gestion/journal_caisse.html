@@ -1,0 +1,136 @@
+{% extends 'gestion/base.html' %}
+
+{% block content %}
+<style>
+    /* Conteneur pour limiter la hauteur et activer le scroll interne */
+    .table-responsive-sticky {
+        max-height: 65vh; /* Fixe la hauteur à 65% de l'écran */
+        overflow-y: auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    /* Rendre l'entête collante */
+    .table-sticky thead th {
+        position: sticky;
+        top: 0;
+        background: #f8fafc; /* Fond solide pour masquer les données qui défilent */
+        z-index: 10;
+        box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.1); /* Ombre pour l'effet de profondeur */
+    }
+
+    /* Ajustement cosmétique pour éviter que les bords ne soient coupés */
+    .table-sticky {
+        width: 100%;
+        border-collapse: separate; /* Important pour le sticky */
+        border-spacing: 0;
+    }
+</style>
+
+<div style="margin-bottom: 30px;">
+    <h2 style="color: #1e293b; margin-bottom: 5px;"><i class="fas fa-chart-line"></i> Tableau de Bord - Caisse Interne</h2>
+    <p style="color: #64748b; margin: 0;">Suivi en temps réel des disponibilités du bureau</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px;">
+    <div style="background: white; padding: 20px; border-radius: 12px; border-left: 5px solid #10b981; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <div style="color: #64748b; font-size: 0.8rem; font-weight: bold; text-transform: uppercase;">Total Entrées</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+            <span style="font-size: 1.4rem; font-weight: bold; color: #10b981;">{{ total_entrees_usd|default:"0.00" }} USD</span>
+            <i class="fas fa-arrow-trend-up" style="color: #dcfce7; font-size: 1.5rem;"></i>
+        </div>
+        <div style="margin-top: 5px; color: #10b981; font-weight: 600;">{{ total_entrees_fc|default:"0" }} FC</div>
+    </div>
+
+    <div style="background: white; padding: 20px; border-radius: 12px; border-left: 5px solid #ef4444; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <div style="color: #64748b; font-size: 0.8rem; font-weight: bold; text-transform: uppercase;">Total Sorties</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+            <span style="font-size: 1.4rem; font-weight: bold; color: #ef4444;">{{ total_sorties_usd|default:"0.00" }} USD</span>
+            <i class="fas fa-arrow-trend-down" style="color: #fee2e2; font-size: 1.5rem;"></i>
+        </div>
+        <div style="margin-top: 5px; color: #ef4444; font-weight: 600;">{{ total_sorties_fc|default:"0" }} FC</div>
+    </div>
+
+    <div style="background: #1e293b; padding: 20px; border-radius: 12px; color: white; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);">
+        <div style="color: #94a3b8; font-size: 0.8rem; font-weight: bold; text-transform: uppercase;">Solde en Coffre</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+            <span style="font-size: 1.6rem; font-weight: bold; color: #38bdf8;">{{ solde_usd|default:"0.00" }} USD</span>
+            <i class="fas fa-vault" style="color: #334155; font-size: 1.5rem;"></i>
+        </div>
+        <div style="margin-top: 5px; color: #38bdf8; font-weight: 600;">{{ solde_fc|default:"0" }} FC</div>
+    </div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h3 style="margin: 0; color: #1e293b;">Détails des opérations</h3>
+    <div style="display: flex; gap: 10px;">
+        <a href="{% url 'entree_caisse' %}" style="background: #10b981; color: white; padding: 10px 15px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 0.85rem;">+ Nouvelle Entrée</a>
+        <a href="{% url 'sortie_caisse' %}" style="background: #ef4444; color: white; padding: 10px 15px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 0.85rem;">- Nouvelle Sortie</a>
+    </div>
+</div>
+
+<div class="table-responsive-sticky">
+    <table class="table-sticky">
+        <thead>
+            <tr>
+                <th style="padding: 15px; text-align: left; color: #64748b;">Date</th>
+                <th style="padding: 15px; text-align: left; color: #64748b;">Type</th>
+                <th style="padding: 15px; text-align: left; color: #64748b;">Libellé / Raison</th>
+                <th style="padding: 15px; text-align: right; color: #64748b;">Montant</th>
+                <th style="padding: 15px; text-align: center; color: #64748b;">Caissier</th>
+                {% if user.is_superuser %}
+                <th style="padding: 15px; text-align: center; color: #64748b;">Actions</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for op in operations %}
+            <tr style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 15px; font-size: 0.9rem; color: #1e293b;">{{ op.date_op|date:"d/m/Y H:i" }}</td>
+                <td style="padding: 15px;">
+                    <span style="padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; 
+                        {% if op.type_op == 'ENTREE' %} background: #dcfce7; color: #16a34a; {% else %} background: #fee2e2; color: #dc2626; {% endif %}">
+                        {{ op.type_op }}
+                    </span>
+                </td>
+                <td style="padding: 15px;">
+                    <strong style="color: #334155;">{{ op.personne }}</strong><br>
+                    <small style="color: #94a3b8;">{{ op.raison|truncatechars:45 }}</small>
+                </td>
+                <td style="padding: 15px; text-align: right; font-weight: bold; color: #1e293b;">
+                    {{ op.montant }} {{ op.devise }}
+                </td>
+                <td style="padding: 15px; text-align: center; color: #64748b; font-size: 0.85rem;">
+                    <i class="fas fa-user-circle"></i> {{ op.auteur.username }}
+                </td>
+                
+                {% if user.is_superuser %}
+                <td style="padding: 15px; text-align: center;">
+                    <div style="display: flex; gap: 8px; justify-content: center;">
+                        <a href="{% url 'modifier_operation_caisse' op.id %}" title="Modifier" 
+                           style="color: #0284c7; background: #e0f2fe; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 6px; text-decoration: none; transition: 0.2s;">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        
+                        <a href="{% url 'supprimer_operation_caisse' op.id %}" title="Supprimer"
+                           onclick="return confirm('Attention ! Voulez-vous vraiment supprimer définitivement cette opération ?')"
+                           style="color: #dc2626; background: #fee2e2; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 6px; text-decoration: none; transition: 0.2s;">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="{% if user.is_superuser %}6{% else %}5{% endif %}" style="padding: 40px; text-align: center; color: #94a3b8;">
+                    <i class="fas fa-inbox" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>
+                    Aucun mouvement de caisse enregistré.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

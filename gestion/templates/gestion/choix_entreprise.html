@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Portail OVAMS & ECELAG</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background: #f1f5f9; display: flex; align-items: center; justify-content: center; height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; max-width: 900px; padding: 20px; }
+        .card { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 20px; 
+            text-align: center; 
+            text-decoration: none; 
+            color: #1e293b; 
+            box-shadow: 0 10px 15px rgba(0,0,0,0.05); 
+            transition: all 0.3s ease; 
+            border: 3px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .card:hover { transform: translateY(-10px); border-color: #16a34a; box-shadow: 0 20px 25px rgba(0,0,0,0.1); }
+        .logo { height: 120px; width: auto; margin-bottom: 20px; object-fit: contain; }
+        .icon-fallback { font-size: 80px; color: #cbd5e1; margin-bottom: 20px; }
+        h2 { margin: 10px 0; color: #0f172a; }
+        p { color: #64748b; font-size: 0.95rem; }
+        .badge { background: #16a34a; color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.8rem; margin-top: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="grid">
+    <a href="{% url 'dashboard' %}" class="card">
+        {% if logo_ovams_exists %} <img src="/static/images/logo_ovams.jpg" class="logo" alt="Logo OVAMS">
+        {% else %}
+            <i class="fas fa-landmark icon-fallback" style="color: #2563eb;"></i>
+        {% endif %}
+        <h2>OVAMS</h2>
+        <p>Microfinance & Crédits</p>
+        <div class="badge">Accéder à la gestion</div>
+    </a>
+
+    <a href="{% url 'ecelag_dashboard' %}" class="card">
+        {% if logo_ecelag_exists %}
+            <img src="/static/images/logo_ecelag.jpg" class="logo" alt="Logo ECELAG">
+        {% else %}
+            <i class="fas fa-tractor icon-fallback" style="color: #16a34a;"></i>
+        {% endif %}
+        <h2>ECELAG</h2>
+        <p>Agro-Pastoral & Elevage</p>
+        <div class="badge" style="background: #1e293b;">Accéder à la ferme</div>
+    </a>
+</div>
+
+</body>
+</html>

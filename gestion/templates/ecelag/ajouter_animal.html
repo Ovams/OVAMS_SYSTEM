@@ -1,0 +1,29 @@
+<form method="POST" action="{% url 'ajouter_animal' %}">
+    {% csrf_token %}
+    
+    <label>Identification (Nom/Numéro) :</label>
+    <input type="text" name="identification" required>
+
+    <label>Espèce :</label>
+    <input type="text" name="espece" placeholder="Ex: Bovin, Porcin" required>
+
+    <label>Race :</label>
+    <input type="text" name="race">
+
+    <label>Sexe :</label>
+    <select name="sexe">
+        <option value="M">Mâle</option>
+        <option value="F">Femelle</option>
+    </select>
+
+    <label>Poids actuel (kg) :</label>
+    <input type="text" name="poids" placeholder="Ex: 45.5">
+
+    <label>État de santé :</label>
+    <input type="text" name="sante" placeholder="Ex: Bon, Malade">
+
+    <label>Date d'entrée :</label>
+    <input type="date" name="date_entree" value="{{ today|date:'Y-m-d' }}">
+
+    <button type="submit">Enregistrer l'animal</button>
+</form>

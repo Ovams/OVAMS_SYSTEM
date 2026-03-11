@@ -1,0 +1,12 @@
+{% extends 'gestion/base.html' %}
+{% block content %}
+<div style="max-width: 500px; margin: 50px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center;">
+    <h2 style="color: #e74c3c;">Attention !</h2>
+    <p>Voulez-vous vraiment supprimer cet élément : <strong>{{ item }}</strong> ?</p>
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" style="background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">Confirmer la suppression</button>
+        <a href="{% url 'dashboard' %}" style="margin-left: 10px; color: #7f8c8d;">Annuler</a>
+    </form>
+</div>
+{% endblock %}

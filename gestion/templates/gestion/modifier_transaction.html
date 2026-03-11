@@ -1,0 +1,58 @@
+{% extends 'gestion/base.html' %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 40px auto;">
+    <div class="glass-card" style="padding: 30px; border-radius: 20px; background: white; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
+        
+        <div style="text-align: center; margin-bottom: 25px;">
+            <div style="width: 60px; height: 60px; background: #fef3c7; color: #d97706; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 1.5rem;">
+                <i class="fas fa-edit"></i>
+            </div>
+            <h2 style="margin: 0; color: #1e293b;">Modifier Transaction</h2>
+            <p style="color: #64748b; font-size: 0.9rem; margin-top: 5px;">ID Transaction : #{{ tr.id }}</p>
+        </div>
+
+        <div style="background: #f8fafc; padding: 15px; border-radius: 12px; margin-bottom: 25px; border: 1px solid #e2e8f0;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                <span style="color: #64748b; font-size: 0.85rem;">Abonné :</span>
+                <span style="font-weight: 700; color: #1e293b;">{{ tr.abonne.nom }} {{ tr.abonne.pre_nom }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span style="color: #64748b; font-size: 0.85rem;">Type :</span>
+                <span style="font-weight: 700; color: {% if tr.type_tr == 'DEPOT' %}#16a34a{% else %}#dc2626{% endif %};">
+                    {{ tr.type_tr }}
+                </span>
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; color: #475569; font-weight: 600;">Montant</label>
+                <input type="number" name="montant" step="0.01" value="{{ tr.montant|stringformat:'.2f' }}" 
+                       style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; outline: none; font-size: 1rem; font-weight: bold; color: #1e293b;" required>
+            </div>
+
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 8px; color: #475569; font-weight: 600;">Devise</label>
+                <select name="devise" style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; outline: none; background: white;">
+                    <option value="USD" {% if tr.devise == 'USD' %}selected{% endif %}>Dollar (USD)</option>
+                    <option value="FC" {% if tr.devise == 'FC' %}selected{% endif %}>Franc Congolais (FC)</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <a href="{% url 'journal_complet' %}" style="flex: 1; text-align: center; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; text-decoration: none; color: #64748b; font-weight: 600; transition: 0.3s;">
+                    Annuler
+                </a>
+                <button type="submit" style="flex: 2; background: #1e293b; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.3s;" 
+                        onmouseover="this.style.background='#334155'">
+                    Enregistrer les modifications
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

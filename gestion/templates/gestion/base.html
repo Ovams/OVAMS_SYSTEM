@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>SYSTEM OVAMS & ECELAG</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; background: #f1f5f9; min-height: 100vh; }
+        
+        /* Barre supérieure pour l'ADMIN (Le Portail) */
+        .admin-topbar { background: #0f172a; color: white; padding: 10px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; border-bottom: 2px solid #fbbf24; }
+        .btn-portail { background: #fbbf24; color: #0f172a; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.85rem; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-portail:hover { background: white; }
+
+        .main-container { display: flex; flex: 1; }
+        
+        /* Sidebar Styles */
+        .sidebar { width: 260px; background: #1e293b; color: white; min-height: 100vh; padding: 20px; position: sticky; top: 0; display: flex; flex-direction: column; }
+        .sidebar h2 { font-size: 1.1rem; margin-bottom: 30px; text-align: center; border-bottom: 1px solid #334155; padding-bottom: 15px; }
+        
+        /* Couleurs thématiques */
+        .ovams-theme { color: #38bdf8; }
+        .ecelag-theme { color: #4ade80; }
+        
+        .nav-link { display: block; color: #cbd5e1; padding: 11px; text-decoration: none; border-radius: 8px; margin-bottom: 4px; font-size: 0.85rem; border:none; background:none; width:100%; text-align:left; cursor:pointer; }
+        .nav-link:hover { background: #334155; color: white; }
+        .nav-link i { margin-right: 10px; width: 20px; text-align: center; }
+        
+        /* États actifs */
+        .active-ov { background: #0284c7 !important; color: white !important; }
+        .active-ec { background: #16a34a !important; color: white !important; }
+        
+        .nav-section-title { font-size: 0.65rem; text-transform: uppercase; margin: 15px 0 5px 12px; font-weight: bold; color: #64748b; letter-spacing: 0.5px; }
+        .content { flex: 1; padding: 30px; }
+        
+        .user-info { margin-top: auto; padding-top: 15px; border-top: 1px solid #334155; }
+        .badge { font-size: 0.6rem; padding: 2px 6px; border-radius: 4px; background: #0f172a; color: #94a3b8; text-transform: uppercase; }
+        
+        form { margin: 0; }
+    </style>
+</head>
+<body>
+
+    {% if user.profile.entreprise == 'ADMIN' %}
+    <div class="admin-topbar">
+        <span><i class="fas fa-user-shield" style="color:#fbbf24"></i> <strong>MODE ADMINISTRATEUR</strong></span>
+        <div>
+            <a href="{% url 'choix_entreprise' %}" class="btn-portail">
+                <i class="fas fa-th-large"></i> PORTAIL LOGOS
+            </a>
+            <a href="{% url 'gestion_utilisateurs' %}" class="btn-portail" style="background: #38bdf8; margin-left: 10px;">
+                <i class="fas fa-users-cog"></i> UTILISATEURS
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="main-container">
+        <div class="sidebar">
+            
+            {% if '/ecelag/' in request.path or user.profile.entreprise == 'ECELAG' %}
+                <h2 class="ecelag-theme"><i class="fas fa-leaf"></i> ECELAG AGRO</h2>
+                <nav>
+                    <a href="{% url 'ecelag_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'ecelag_dashboard' %}active-ec{% endif %}">
+                        <i class="fas fa-seedling"></i> Dashboard Agro
+                    </a>
+                    
+                    <div class="nav-section-title">Production</div>
+                    <a href="{% url 'inventaire_betail' %}" class="nav-link {% if request.resolver_match.url_name == 'inventaire_betail' %}active-ec{% endif %}">
+                        <i class="fas fa-cow"></i> Gestion Bétail
+                    </a>
+                    <a href="{% url 'suivi_cultures' %}" class="nav-link {% if request.resolver_match.url_name == 'suivi_cultures' %}active-ec{% endif %}">
+                        <i class="fas fa-tractor"></i> Suivi Cultures
+                    </a>
+                    
+                    <div class="nav-section-title">Ressources</div>
+                    <a href="{% url 'ecelag_presence' %}" class="nav-link {% if request.resolver_match.url_name == 'ecelag_presence' %}active-ec{% endif %}">
+                        <i class="fas fa-user-check"></i> Personnel
+                    </a>
+                    <a href="{% url 'ecelag_finance_add' %}" class="nav-link {% if request.resolver_match.url_name == 'ecelag_finance_add' %}active-ec{% endif %}">
+                        <i class="fas fa-wallet"></i> Finances Agro
+                    </a>
+                </nav>
+
+            {% else %}
+                <h2 class="ovams-theme"><i class="fas fa-university"></i> OVAMS SYSTEM</h2>
+                <nav>
+                    <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active-ov{% endif %}">
+                        <i class="fas fa-chart-line"></i> Dashboard
+                    </a>
+                    
+                    <div class="nav-section-title">Épargne</div>
+                    <a href="{% url 'inscription' %}" class="nav-link"><i class="fas fa-user-plus"></i> Inscription</a>
+                    <a href="{% url 'versement' %}" class="nav-link"><i class="fas fa-plus-circle"></i> Versement</a>
+                    <a href="{% url 'retrait' %}" class="nav-link"><i class="fas fa-minus-circle"></i> Retrait</a>
+                    <a href="{% url 'repertoire_clients' %}" class="nav-link"><i class="fas fa-users"></i> Répertoire</a>
+                    <a href="{% url 'journal_complet' %}" class="nav-link"><i class="fas fa-list"></i> Journal</a>
+
+                    <div class="nav-section-title">Caisse</div>
+                    <a href="{% url 'journal_caisse' %}" class="nav-link"><i class="fas fa-vault"></i> Caisse Interne</a>
+                    <a href="{% url 'journal_prets' %}" class="nav-link"><i class="fas fa-hand-holding-dollar"></i> Journal Crédits</a>
+                </nav>
+            {% endif %}
+
+            <div class="user-info">
+                <div style="margin-bottom: 10px; padding-left: 10px;">
+                    <small style="color: #cbd5e1;">{{ user.username }}</small> <br>
+                    <span class="badge">{{ user.profile.entreprise }}</span>
+                </div>
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-link" style="color: #f87171 !important;">
+                        <i class="fas fa-power-off"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="content">
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="padding: 12px; margin-bottom: 20px; border-radius: 6px; 
+                        {% if message.tags == 'error' %} background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;
+                        {% else %} background: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</body>
+</html>

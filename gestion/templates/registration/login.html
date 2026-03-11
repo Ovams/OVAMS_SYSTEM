@@ -1,0 +1,132 @@
+{% extends 'gestion/base.html' %}
+
+{% block content %}
+<style>
+    /* On cache la barre de navigation latérale si elle existe sur la page de login */
+    .sidebar { display: none; }
+    
+    .login-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 80vh;
+    }
+
+    .login-card {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        width: 100%;
+        max-width: 400px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .login-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .login-header i {
+        font-size: 3rem;
+        color: #2563eb;
+        margin-bottom: 15px;
+    }
+
+    .login-header h2 {
+        color: #1e293b;
+        margin: 0;
+        font-size: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #64748b;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+    }
+
+    .input-login {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        box-sizing: border-box;
+    }
+
+    .input-login:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+
+    .btn-login {
+        width: 100%;
+        background: #2563eb;
+        color: white;
+        padding: 14px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background 0.3s;
+        margin-top: 10px;
+    }
+
+    .btn-login:hover {
+        background: #1d4ed8;
+    }
+
+    .error-msg {
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 0.85rem;
+        text-align: center;
+    }
+</style>
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <i class="fas fa-shield-halved"></i>
+            <h2>Système OVAMS</h2>
+            <p style="color: #64748b; font-size: 0.9rem;">Veuillez vous identifier</p>
+        </div>
+
+        {% if form.errors %}
+            <div class="error-msg">
+                Identifiants incorrects. Veuillez réessayer.
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Nom d'utilisateur</label>
+                <input type="text" name="username" class="input-login" placeholder="Ex: admin_01" required>
+            </div>
+
+            <div class="form-group">
+                <label>Mot de passe</label>
+                <input type="password" name="password" class="input-login" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-login">
+                Se connecter <i class="fas fa-sign-in-alt" style="margin-left: 8px;"></i>
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

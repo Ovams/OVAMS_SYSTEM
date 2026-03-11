@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    .deposit-container {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .form-card {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        border: 1px solid #e2e8f0;
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .form-header i {
+        font-size: 3rem;
+        color: #16a34a;
+        margin-bottom: 15px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #334155;
+        font-size: 0.9rem;
+    }
+
+    .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-wrapper i {
+        position: absolute;
+        left: 15px;
+        color: #94a3b8;
+        z-index: 10;
+    }
+
+    .input-custom {
+        width: 100%;
+        padding: 12px 15px 12px 45px;
+        border: 2px solid #f1f5f9;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background-color: #f8fafc;
+    }
+
+    .input-custom:focus {
+        outline: none;
+        border-color: #16a34a;
+        background-color: white;
+        box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.1);
+    }
+
+    /* Ajustements Select2 pour correspondre au design */
+    .select2-container--default .select2-selection--single {
+        height: 50px !important;
+        border: 2px solid #f1f5f9 !important;
+        border-radius: 12px !important;
+        background-color: #f8fafc !important;
+        display: flex;
+        align-items: center;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        padding-left: 45px !important;
+        color: #1e293b !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 48px !important;
+    }
+
+    .amount-group {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 10px;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 15px;
+        background: #16a34a;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: all 0.3s;
+        margin-top: 10px;
+    }
+
+    .btn-submit:hover {
+        background: #15803d;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
+    }
+
+    .agent-select-box {
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+        padding: 15px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="deposit-container">
+    <div class="form-card">
+        <div class="form-header">
+            <i class="fas fa-hand-holding-usd"></i>
+            <h1 style="margin:0; color: #1e293b;">Nouveau Versement</h1>
+            <p style="color: #64748b;">Créditer le compte d'un client</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Date de l'opération</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-calendar-alt"></i>
+                    <input type="date" name="date" class="input-custom" value="{{ today|date:'Y-m-d' }}" required>
+                </div>
+            </div>
+
+            <div class="agent-select-box">
+                <label style="color: #1e40af; font-weight: 700; font-size: 0.85rem; display: block; margin-bottom: 10px;">
+                    <i class="fas fa-user-tie"></i> AGENT QUI RÉCOLTE LES FONDS
+                </label>
+                <div class="input-wrapper">
+                    <i class="fas fa-id-badge"></i>
+                    <select name="agent_collecteur" class="input-custom" required>
+                        <option value="" disabled selected>Choisir l'agent présent...</option>
+                        {% for ag in agents %}
+                        <option value="{{ ag.id }}">{{ ag.nom }} ({{ ag.code_agent }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Sélectionner le Client</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user" style="z-index: 101;"></i>
+                    <select name="abonne" id="select-abonne" class="input-custom" required>
+                        <option value=""></option>
+                        {% for a in abonnes %}
+                        <option value="{{ a.id }}">{{ a.carnet }} - {{ a.nom|upper }} {{ a.pre_nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="amount-group">
+                <div class="form-group">
+                    <label>Montant</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <input type="number" step="0.01" name="montant" class="input-custom" placeholder="0.00" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Devise</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-coins"></i>
+                        <select name="devise" class="input-custom" style="padding-left: 40px;" required>
+                            <option value="FC" selected>FC (₣)</option>
+                            <option value="USD">USD ($)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-check-circle"></i> Confirmer le Versement
+            </button>
+            
+            <a href="{% url 'journal_complet' %}" style="display: block; text-align: center; margin-top: 20px; color: #94a3b8; text-decoration: none; font-size: 0.9rem;">
+                <i class="fas fa-arrow-left"></i> Retour au journal
+            </a>
+        </form>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $('#select-abonne').select2({
+            placeholder: "Tapez le nom ou n° carnet...",
+            allowClear: true,
+            width: '100%'
+        });
+    });
+</script>
+
+{% endblock %}

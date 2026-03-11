@@ -1,0 +1,54 @@
+{% extends 'gestion/base.html' %}
+{% block content %}
+<style>
+    .table-responsive-sticky { max-height: 60vh; overflow-y: auto; background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+    .table-sticky thead th { position: sticky; top: 0; background: #f8fafc; z-index: 10; padding: 15px; text-align: left; color: #64748b; font-size: 0.75rem; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
+    .table-sticky { width: 100%; border-collapse: collapse; }
+    .table-sticky td { padding: 15px; border-bottom: 1px solid #f1f5f9; color: #1e293b; font-size: 0.9rem; }
+    .form-box { background: white; padding: 25px; border-radius: 12px; margin-bottom: 30px; border: 1px solid #e2e8f0; }
+    input, select { padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; }
+</style>
+
+<h2><i class="fas fa-users-cog"></i> Gestion des Comptes</h2>
+
+<div class="form-box">
+    <form method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; align-items: end;">
+        {% csrf_token %}
+        <div><label>Identifiant</label><br><input type="text" name="username" style="width:100%" required></div>
+        <div><label>Mot de passe</label><br><input type="password" name="password" style="width:100%" required></div>
+        <div><label>Entreprise</label><br>
+            <select name="entreprise" style="width:100%" required>
+                <option value="OVAMS">OVAMS</option>
+                <option value="ECELAG">ECELAG</option>
+                <option value="ADMIN">ADMIN</option>
+            </select>
+        </div>
+        <button type="submit" style="background:#2563eb; color:white; border:none; padding:12px; border-radius:6px; font-weight:bold; cursor:pointer;">Créer le compte</button>
+    </form>
+</div>
+
+<div class="table-responsive-sticky">
+    <table class="table-sticky">
+        <thead>
+            <tr>
+                <th>Utilisateur</th>
+                <th>Entreprise</th>
+                <th style="text-align:center">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in utilisateurs %}
+            <tr>
+                <td><strong>{{ u.username }}</strong></td>
+                <td><span style="background:#f1f5f9; padding:4px 8px; border-radius:4px;">{{ u.profile.entreprise }}</span></td>
+                <td style="text-align:center">
+                    {% if u != request.user %}
+                    <a href="{% url 'supprimer_utilisateur' u.id %}" onclick="return confirm('Supprimer ?')" style="color:#ef4444"><i class="fas fa-trash"></i></a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

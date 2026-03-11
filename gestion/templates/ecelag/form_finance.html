@@ -1,0 +1,47 @@
+{% extends 'gestion/base.html' %}
+
+{% block content %}
+<div style="padding: 30px; background: #f0fdf4; min-height: 100vh;">
+    <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden;">
+        <div style="background: #15803d; padding: 20px; color: white; text-align: center;">
+            <h2 style="margin: 0;"><i class="fas fa-coins"></i> Finance ECELAG</h2>
+            <p style="margin: 5px 0 0 0; opacity: 0.9;">Enregistrer un flux de trésorerie</p>
+        </div>
+
+        <form method="POST" style="padding: 30px;">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #374151;">Type d'opération</label>
+                <select name="type_flux" required style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px;">
+                    <option value="RECETTE">🟢 Recette (Vente, Service...)</option>
+                    <option value="DEPENSE">🔴 Dépense (Achat, Salaire...)</option>
+                </select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: bold;">Montant</label>
+                    <input type="number" name="montant" step="0.01" required style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: bold;">Devise</label>
+                    <select name="devise" style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px;">
+                        <option value="USD">USD</option>
+                        <option value="FC">FC</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: bold;">Libellé / Motif</label>
+                <textarea name="libelle" rows="3" placeholder="Ex: Vente de 5 porcs à la boucherie centrale" required style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px;"></textarea>
+            </div>
+
+            <button type="submit" style="width: 100%; background: #16a34a; color: white; padding: 15px; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.3s;">
+                Valider l'opération
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

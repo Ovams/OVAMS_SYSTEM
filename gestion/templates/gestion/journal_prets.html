@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    /* Conteneur pour limiter la hauteur et activer le scroll interne */
+    .table-responsive-sticky {
+        max-height: 70vh;
+        overflow-y: auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        border: 1px solid #f1f5f9;
+    }
+
+    /* Rendre l'entête collante */
+    .table-sticky thead th {
+        position: sticky;
+        top: 0;
+        background: #f8fafc;
+        z-index: 10;
+        box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.1);
+        padding: 15px;
+        text-align: left;
+        color: #64748b;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .table-sticky {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    
+    .status-badge {
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .agent-badge {
+        font-size: 0.75rem;
+        color: #1e40af;
+        background: #dbeafe;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-weight: 500;
+    }
+
+    /* Style pour les boutons d'action */
+    .btn-action {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: transform 0.2s;
+    }
+    .btn-action:hover { transform: scale(1.1); }
+
+    .amount-text {
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 700;
+    }
+</style>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <div>
+        <h2 style="color: #1e293b; margin: 0;"><i class="fas fa-hand-holding-usd"></i> Journal des Crédits</h2>
+        <p style="color: #64748b; margin: 0;">Gestion des prêts et suivi des remboursements</p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+        <a href="{% url 'nouveau_pret' %}" style="background: #2563eb; color: white; padding: 10px 15px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 0.85rem;">
+            <i class="fas fa-plus"></i> Nouveau Prêt
+        </a>
+        <a href="{% url 'rembourser_pret' %}" style="background: #f59e0b; color: white; padding: 10px 15px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 0.85rem;">
+            <i class="fas fa-money-bill-wave"></i> Remboursement
+        </a>
+    </div>
+</div>
+
+<div class="table-responsive-sticky">
+    <table class="table-sticky">
+        <thead>
+            <tr>
+                <th>ID / Date</th>
+                <th>Client (Emprunteur)</th>
+                <th>Statut</th>
+                <th style="text-align: right;">Total à payer</th>
+                <th style="text-align: right;">Déjà remboursé</th>
+                <th style="text-align: right;">Reste à payer</th>
+                <th style="text-align: center;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in prets %}
+            <tr style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 15px; font-size: 0.85rem;">
+                    <span style="color: #1e293b; font-weight: bold;">#{{ p.id }}</span><br>
+                    <span style="color: #94a3b8;">{{ p.date_octroi|date:"d/m/Y" }}</span>
+                </td>
+                
+                <td style="padding: 15px; color: #1e293b; font-weight: 500;">
+                    <div style="display: flex; flex-direction: column;">
+                        <span>{{ p.client.nom|upper }} {{ p.client.pre_nom }}</span>
+                        <small style="color: #64748b; font-size: 0.75rem;">Carnet: {{ p.client.carnet }}</small>
+                    </div>
+                </td>
+                
+                <td style="padding: 15px;">
+                    {% if p.statut == 'EN_COURS' %}
+                        <span class="status-badge" style="background: #dbeafe; color: #1e40af;">EN COURS</span>
+                    {% elif p.statut == 'SOLDE' %}
+                        <span class="status-badge" style="background: #dcfce7; color: #16a34a;">SOLDÉ</span>
+                    {% else %}
+                        <span class="status-badge" style="background: #fee2e2; color: #dc2626;">RETARD</span>
+                    {% endif %}
+                </td>
+
+                <td style="padding: 15px; text-align: right; color: #1e293b;">
+                    <span class="amount-text">{{ p.get_total_a_rembourser }}</span> <small>{{ p.devise }}</small>
+                </td>
+                
+                <td style="padding: 15px; text-align: right; color: #16a34a;">
+                    <span class="amount-text">{{ p.get_total_paye }}</span> <small>{{ p.devise }}</small>
+                </td>
+
+                <td style="padding: 15px; text-align: right;">
+                    <span class="amount-text" style="color: {% if p.get_reste_a_payer > 0 %}#dc2626{% else %}#16a34a{% endif %};">
+                        {{ p.get_reste_a_payer }}
+                    </span> 
+                    <small style="font-weight: bold;">{{ p.devise }}</small>
+                </td>
+                
+                <td style="padding: 15px; text-align: center;">
+                    <div style="display: flex; gap: 8px; justify-content: center;">
+                        <a href="#" title="Voir détails" class="btn-action" style="color: #475569; background: #f1f5f9;">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="padding: 40px; text-align: center; color: #94a3b8;">
+                    <i class="fas fa-folder-open" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>
+                    Aucun dossier de crédit trouvé.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div style="margin-top: 20px; display: flex; gap: 20px;">
+    <div style="background: #f8fafc; padding: 15px; border-radius: 8px; border-left: 4px solid #2563eb; flex: 1;">
+        <small style="color: #64748b; display: block; text-transform: uppercase; font-size: 0.7rem; font-weight: bold;">Légende</small>
+        <span style="font-size: 0.85rem; color: #1e293b;">Le montant "Total à payer" inclut le capital + les intérêts ({{ p.taux_interet }}%).</span>
+    </div>
+</div>
+{% endblock %}

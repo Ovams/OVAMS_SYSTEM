@@ -1,0 +1,63 @@
+{% extends 'gestion/base.html' %}
+
+{% block content %}
+<div class="header-top">
+    <h1><i class="fas fa-chart-line"></i> Gestion des Agents & Commissions</h1>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px;">
+    <div class="glass-card">
+        <h3><i class="fas fa-plus-circle"></i> Ajouter un Agent</h3>
+        <hr>
+        <form method="POST" action="{% url 'admin:gestion_agent_add' %}">
+            {% csrf_token %}
+            <div style="margin-bottom: 15px;">
+                <label>Nom de l'Agent</label><br>
+                <input type="text" name="nom" class="input-pro" style="width: 100%;" placeholder="Ex: Jean Mukendi" required>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Code Identifiant</label><br>
+                <input type="text" name="code_agent" class="input-pro" style="width: 100%;" placeholder="Ex: AG-001" required>
+            </div>
+            <button type="submit" class="btn-excel" style="width: 100%; justify-content: center; background: var(--primary);">
+                Enregistrer l'Agent
+            </button>
+        </form>
+        <p style="font-size: 12px; color: #64748b; margin-top: 10px;">
+            Note: Vous pouvez aussi gérer les agents via le <a href="/admin/gestion/agent/">panneau d'administration</a>.
+        </p>
+    </div>
+
+    <div class="glass-card">
+        <h3><i class="fas fa-users"></i> Performance des Agents</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Nom de l'Agent</th>
+                    <th>Clients Inscrits</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ag in agents %}
+                <tr>
+                    <td><code style="background: #f1f5f9; padding: 4px 8px; border-radius: 4px;">{{ ag.code_agent }}</code></td>
+                    <td><strong>{{ ag.nom }}</strong></td>
+                    <td>{{ ag.clients.count }} clients</td>
+                    <td><span class="badge badge-depot">Actif</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: #94a3b8;">Aucun agent enregistré pour le moment.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .input-pro { padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; margin-top: 5px; box-sizing: border-box; }
+</style>
+{% endblock %}

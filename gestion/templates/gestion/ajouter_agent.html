@@ -1,0 +1,170 @@
+{% extends 'gestion/base.html' %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-blue: #4338ca;
+        --primary-hover: #3730a3;
+        --slate-700: #334155;
+        --slate-400: #94a3b8;
+    }
+
+    .agent-card {
+        max-width: 500px;
+        margin: 50px auto;
+        background: #ffffff;
+        padding: 40px;
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        border: 1px solid #f1f5f9;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .agent-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: linear-gradient(90deg, #4338ca, #6366f1);
+    }
+
+    .header-agent {
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .header-agent .icon-box {
+        width: 70px;
+        height: 70px;
+        background: #eef2ff;
+        color: var(--primary-blue);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin: 0 auto 15px;
+    }
+
+    .form-group {
+        margin-bottom: 24px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: var(--slate-700);
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+    }
+
+    .input-pro {
+        width: 100%;
+        padding: 14px 18px;
+        border: 2px solid #f1f5f9;
+        border-radius: 14px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+        background: #f8fafc;
+    }
+
+    .input-pro:focus {
+        border-color: var(--primary-blue);
+        background: #ffffff;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(67, 56, 202, 0.1);
+    }
+
+    .btn-create {
+        width: 100%;
+        background: var(--primary-blue);
+        color: white;
+        padding: 16px;
+        border: none;
+        border-radius: 14px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        box-shadow: 0 10px 15px -3px rgba(67, 56, 202, 0.2);
+        margin-bottom: 10px;
+    }
+
+    .btn-create:hover {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+    }
+
+    .btn-cancel {
+        display: block;
+        text-align: center;
+        color: var(--slate-400);
+        text-decoration: none;
+        font-size: 0.9rem;
+        margin-top: 15px;
+        transition: color 0.3s;
+    }
+
+    .btn-cancel:hover {
+        color: #ef4444;
+    }
+
+    .info-note {
+        margin-top: 25px;
+        font-size: 0.8rem;
+        color: var(--slate-400);
+        text-align: center;
+        line-height: 1.5;
+    }
+</style>
+
+<div class="agent-card">
+    <div class="header-agent">
+        <div class="icon-box">
+            <i class="fas fa-user-tie"></i>
+        </div>
+        <h1 style="color: var(--slate-700); margin: 0; font-size: 1.6rem;">Nouvel Agent</h1>
+        <p style="color: var(--slate-400); font-size: 0.9rem; margin-top: 5px;">Enregistrement du personnel de terrain</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>NOM COMPLET DE L'AGENT</label>
+            <input type="text" name="nom" class="input-pro" placeholder="Ex: Jean Mukendi" required>
+        </div>
+
+        <div class="form-group">
+            <label>CODE IDENTIFIANT UNIQUE</label>
+            <input type="text" name="code" class="input-pro" placeholder="Ex: AG-001" required>
+        </div>
+
+        <div class="form-group">
+            <label>NUMÉRO DE TÉLÉPHONE</label>
+            <input type="text" name="tel" class="input-pro" placeholder="Ex: +243 ...">
+        </div>
+
+        <button type="submit" class="btn-create">
+            <i class="fas fa-plus-circle"></i> Créer le compte Agent
+        </button>
+
+        <a href="{% url 'commissions_agents' %}" class="btn-cancel">
+            Annuler l'opération
+        </a>
+
+        <div class="info-note">
+            <i class="fas fa-shield-alt"></i> Une fois créé, cet agent pourra être lié à de nouveaux abonnés dans le répertoire.
+        </div>
+    </form>
+</div>
+{% endblock %}

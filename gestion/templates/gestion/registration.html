@@ -1,0 +1,18 @@
+{% extends 'gestion/base.html' %}
+{% block content %}
+<div style="max-width: 400px; margin: 100px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center; color: #1e293b;"><i class="fas fa-lock"></i> Connexion</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label>Utilisateur</label>
+            <input type="text" name="username" class="input-pro" style="width: 100%;" required>
+        </div>
+        <div style="margin-bottom: 20px;">
+            <label>Mot de passe</label>
+            <input type="password" name="password" class="input-pro" style="width: 100%;" required>
+        </div>
+        <button type="submit" class="btn-submit" style="width: 100%; background: #0284c7;">Entrer</button>
+    </form>
+</div>
+{% endblock %}

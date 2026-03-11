@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    .repayment-container {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .form-card {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        border: 1px solid #e2e8f0;
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .form-header i {
+        font-size: 3rem;
+        color: #f59e0b; /* Orange pour le remboursement */
+        margin-bottom: 15px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #334155;
+        font-size: 0.9rem;
+    }
+
+    .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-wrapper i {
+        position: absolute;
+        left: 15px;
+        color: #94a3b8;
+        z-index: 10;
+    }
+
+    .input-custom {
+        width: 100%;
+        padding: 12px 15px 12px 45px;
+        border: 2px solid #f1f5f9;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background-color: #f8fafc;
+    }
+
+    .input-custom:focus {
+        outline: none;
+        border-color: #f59e0b;
+        background-color: white;
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+    }
+
+    /* Ajustements Select2 */
+    .select2-container--default .select2-selection--single {
+        height: 50px !important;
+        border: 2px solid #f1f5f9 !important;
+        border-radius: 12px !important;
+        background-color: #f8fafc !important;
+        display: flex;
+        align-items: center;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        padding-left: 45px !important;
+        color: #1e293b !important;
+    }
+
+    .info-banner {
+        background: #fffbeb;
+        border: 1px solid #fef3c7;
+        padding: 15px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        color: #92400e;
+        font-size: 0.9rem;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 15px;
+        background: #f59e0b;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: all 0.3s;
+        margin-top: 10px;
+    }
+
+    .btn-submit:hover {
+        background: #d97706;
+        transform: translateY(-2px);
+    }
+</style>
+
+<div class="repayment-container">
+    <div class="form-card">
+        <div class="form-header">
+            <i class="fas fa-money-check-alt"></i>
+            <h1 style="margin:0; color: #1e293b;">Remboursement</h1>
+            <p style="color: #64748b;">Encaisser un paiement sur crédit</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Date du paiement</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-calendar-day"></i>
+                    <input type="date" name="date" class="input-custom" value="{{ today|date:'Y-m-d' }}" required>
+                </div>
+            </div>
+
+            <div class="info-banner">
+                <i class="fas fa-info-circle"></i> Choisissez le prêt concerné. Seuls les prêts en cours apparaissent ici.
+            </div>
+
+            <div class="form-group">
+                <label>Sélectionner le Prêt</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-file-invoice-dollar" style="z-index: 101;"></i>
+                    <select name="pret_id" id="select-pret" class="input-custom" required>
+                        <option value=""></option>
+                        {% for p in prets %}
+                        <option value="{{ p.id }}">
+                            PRÊT #{{ p.id }} - {{ p.client.nom|upper }} 
+                            ({{ p.get_reste_a_payer }} {{ p.devise }} restant)
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Montant à verser</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-coins"></i>
+                    <input type="number" step="0.01" name="montant" class="input-custom" placeholder="0.00" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Commentaire / Note</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-comment-dots"></i>
+                    <input type="text" name="commentaire" class="input-custom" placeholder="Ex: Paiement 1ère tranche">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-save"></i> Enregistrer le Remboursement
+            </button>
+            
+            <a href="{% url 'journal_prets' %}" style="display: block; text-align: center; margin-top: 20px; color: #94a3b8; text-decoration: none; font-size: 0.9rem;">
+                <i class="fas fa-arrow-left"></i> Retour au journal
+            </a>
+        </form>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $('#select-pret').select2({
+            placeholder: "Chercher par n° de prêt ou nom du client...",
+            allowClear: true,
+            width: '100%'
+        });
+    });
+</script>
+
+{% endblock %}
